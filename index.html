@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LedgerFlow — Professional Accounting</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2314B8A6'%3E%3Cpath d='M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS (local build) -->
+  <link rel="stylesheet" href="vendor/tailwind.css">
+
+  <!-- Chart.js (local) -->
+  <script src="vendor/chart.umd.min.js"></script>
+
+  <!-- jsPDF (local) -->
+  <script src="vendor/jspdf.umd.min.js"></script>
+
+  <style>
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.7); }
+
+    /* ── Transitions ── */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    /* ── Component Classes ── */
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.5rem 1rem;
+      background-color: #14B8A6;
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 0.625rem;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn-primary:hover { background-color: #0d9488; box-shadow: 0 4px 12px rgba(20,184,166,0.25); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.5rem 1rem;
+      background-color: transparent;
+      color: #475569;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 0.625rem;
+      border: 1.5px solid #e2e8f0;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn-secondary:hover { border-color: #94a3b8; background-color: #f8fafc; color: #1e293b; }
+
+    /* Dark mode button adjustments */
+    .dark .btn-secondary {
+      color: #94a3b8;
+      border-color: #334155;
+    }
+    .dark .btn-secondary:hover {
+      border-color: #64748b;
+      background-color: #1e293b;
+      color: #e2e8f0;
+    }
+
+    /* Input fields */
+    .input-field {
+      display: block;
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: #1e293b;
+      background-color: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 0.5rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      line-height: 1.5;
+    }
+    .input-field:focus { border-color: #14B8A6; box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+    .input-field::placeholder { color: #94a3b8; }
+    .dark .input-field { background-color: #1e293b; color: #e2e8f0; border-color: #334155; }
+    .dark .input-field:focus { border-color: #14B8A6; }
+    .dark .input-field::placeholder { color: #64748b; }
+
+    textarea.input-field { resize: vertical; }
+    select.input-field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.25rem; padding-right: 2rem; }
+
+    /* Form labels */
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 0.375rem;
+    }
+    .dark .form-label { color: #94a3b8; }
+    .form-group { display: flex; flex-direction: column; }
+
+    /* Modal */
+    .modal-card {
+      background-color: #fff;
+      border-radius: 1.25rem;
+      box-shadow: 0 25px 60px rgba(15,23,42,0.18);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modal-in 0.2s ease-out;
+    }
+    .dark .modal-card { background-color: #1e293b; }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .dark .modal-header { border-color: #334155; }
+    .modal-title { font-size: 1.125rem; font-weight: 700; color: #0f172a; }
+    .dark .modal-title { color: #f1f5f9; }
+    .modal-close {
+      width: 2rem; height: 2rem;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 0.5rem;
+      color: #94a3b8;
+      font-size: 1.25rem;
+      line-height: 1;
+      background: none; border: none; cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .modal-close:hover { background-color: #f1f5f9; color: #475569; }
+    .dark .modal-close:hover { background-color: #334155; color: #cbd5e1; }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 0.5rem;
+    }
+    .dark .modal-footer { border-color: #334155; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 0.375rem;
+    }
+    .dark .skeleton {
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Page transition */
+    #page-content { transition: opacity 0.1s ease-in-out; }
+    #page-content.opacity-0 { opacity: 0; }
+  </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 antialiased">
+
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen">
+    <!-- Rendered by App.init() -->
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-black/50 dark:bg-black/70 z-50 items-center justify-center p-4 backdrop-blur-sm" aria-modal="true" role="dialog">
+    <div id="modal-body" class="w-full flex justify-center"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+
+  <!-- Data Layer -->
+  <script src="src/db.js"></script>
+
+  <!-- Utilities -->
+  <script src="src/utils.js"></script>
+
+  <!-- Pages -->
+  <script src="src/pages/dashboard.js"></script>
+  <script src="src/pages/banking.js"></script>
+  <script src="src/pages/invoices.js"></script>
+  <script src="src/pages/expenses.js"></script>
+  <script src="src/pages/customers.js"></script>
+  <script src="src/pages/reports.js"></script>
+  <script src="src/pages/settings.js"></script>
+
+  <!-- App (must be last) -->
+  <script src="src/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "ledgerflow",
+  "version": "1.0.0",
+  "description": "LedgerFlow — A premium accounting web app (Power Apps Code App specification)",
+  "scripts": {
+    "build:css": "tailwindcss -i /dev/stdin -o vendor/tailwind.css --minify --content './index.html,./src/**/*.js'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scranfil/Ledger.git"
+  },
+  "keywords": ["accounting", "invoicing", "finance", "power-apps"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "jspdf": "^4.2.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
