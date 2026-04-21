@@ -11,6 +11,7 @@ const App = (() => {
     invoices: { label: 'Invoices', icon: 'invoice', render: () => InvoicesPage.render() },
     expenses: { label: 'Expenses', icon: 'expense', render: () => ExpensesPage.render() },
     customers: { label: 'Customers', icon: 'customer', render: () => CustomersPage.render() },
+    chartOfAccounts: { label: 'Chart of Accounts', icon: 'chartOfAccounts', render: () => ChartOfAccountsPage.render() },
     reports: { label: 'Reports', icon: 'report', render: () => ReportsPage.render() },
     settings: { label: 'Settings', icon: 'settings', render: () => SettingsPage.render() },
   };
@@ -70,6 +71,7 @@ const App = (() => {
           ${navItem('invoices', 'Invoices', invoiceIcon())}
           ${navItem('expenses', 'Expenses', expenseIcon())}
           ${navItem('customers', 'Customers', customerIcon())}
+          ${navItem('chartOfAccounts', 'Chart of Accounts', chartOfAccountsIcon())}
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 mt-5 mb-2">Analytics</p>
           ${navItem('reports', 'Reports', reportIcon())}
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 mt-5 mb-2">System</p>
@@ -217,7 +219,7 @@ const App = (() => {
       }
       // Number shortcuts (only when no input focused)
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-      const shortcuts = { '1': 'dashboard', '2': 'banking', '3': 'invoices', '4': 'expenses', '5': 'customers', '6': 'reports', '7': 'settings' };
+      const shortcuts = { '1': 'dashboard', '2': 'banking', '3': 'invoices', '4': 'expenses', '5': 'customers', '6': 'chartOfAccounts', '7': 'reports', '8': 'settings' };
       if (shortcuts[e.key]) navigate(shortcuts[e.key]);
     });
   }
@@ -230,6 +232,7 @@ const App = (() => {
   function customerIcon() { return `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`; }
   function reportIcon() { return `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`; }
   function settingsIcon() { return `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`; }
+  function chartOfAccountsIcon() { return `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h10M4 18h10"/><rect x="14" y="12" width="6" height="8" rx="1" stroke-width="2"/></svg>`; }
 
   return { init, navigate, toggleSidebar, toggleTheme, showNotifications };
 })();
